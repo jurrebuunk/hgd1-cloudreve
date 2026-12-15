@@ -36,9 +36,12 @@ spec:
           ports: [{ containerPort: 8080 }]
           readinessProbe:
             httpGet: { path: /healthz, port: 8080 }
+          # 64Mi was too tight: nginx starts a worker per node CPU, and a burst
+          # of ~30 parallel downloads (or a restart on a big node) got it
+          # OOM-killed into CrashLoopBackOff.
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits: { memory: 64Mi }
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 256Mi }
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
